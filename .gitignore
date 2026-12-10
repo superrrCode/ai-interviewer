@@ -1,0 +1,16 @@
+# Secrets: never push these
+.env
+.streamlit/secrets.toml
+
+# Local user database (created when someone signs up)
+data/*.db
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+.vscode/

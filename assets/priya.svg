@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#DBEAFE"/><stop offset="1" stop-color="#BFDBFE"/>
+    </linearGradient>
+    <clipPath id="c"><circle cx="60" cy="60" r="60"/></clipPath>
+  </defs>
+  <g clip-path="url(#c)">
+    <rect width="120" height="120" fill="url(#bg)"/>
+    <!-- hair back -->
+    <path d="M28 62c0-22 14-38 32-38s32 16 32 38v30H28z" fill="#2B1B17"/>
+    <!-- shoulders / blazer -->
+    <path d="M14 120c4-22 22-32 46-32s42 10 46 32z" fill="#2563EB"/>
+    <path d="M50 90l10 14 10-14z" fill="#FFFFFF"/>
+    <!-- neck -->
+    <rect x="52" y="74" width="16" height="16" rx="6" fill="#B9785A"/>
+    <!-- face -->
+    <ellipse cx="60" cy="58" rx="21" ry="24" fill="#C98A69"/>
+    <!-- hair front -->
+    <path d="M38 52c4-16 16-22 26-22 10 0 20 8 20 20-8-2-18-8-24-14-4 8-12 14-22 16z" fill="#2B1B17"/>
+    <!-- eyes -->
+    <ellipse cx="51.5" cy="60" rx="2.4" ry="2.8" fill="#1F1512"/>
+    <ellipse cx="68.5" cy="60" rx="2.4" ry="2.8" fill="#1F1512"/>
+    <path d="M47 54.5q4.5-2.5 9 0M64 54.5q4.5-2.5 9 0" stroke="#2B1B17" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <!-- bindi + smile -->
+    <circle cx="60" cy="50.5" r="1.4" fill="#DC2626"/>
+    <path d="M53 70q7 6 14 0" stroke="#8A3B2E" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <!-- earrings -->
+    <circle cx="38.5" cy="66" r="2" fill="#F5C542"/><circle cx="81.5" cy="66" r="2" fill="#F5C542"/>
+  </g>
+</svg>
