@@ -10,6 +10,25 @@ resume–role match, answer-by-answer feedback, missing skills and the project t
 
 ---
 
+## Screenshots
+
+![Landing page](docs/interviewer-home.png)
+
+| Interview chat | Scorecard |
+| --- | --- |
+| ![Chat with the interviewer](docs/interviewer-chat.png) | ![Scorecard](docs/interviewer-scorecard.png) |
+
+These were taken in the no-key demo mode with a made-up resume, so the score comes from the offline fallback, not from a model.
+
+## Flow
+
+```mermaid
+flowchart LR
+  A[Name and role] --> B[Resume PDF] --> C[5 questions]
+  C --> D{Text or video}
+  D --> E[Scorecard and skill gaps]
+```
+
 ## 1. Run it on your computer
 
 You need **Python 3.12** and **VS Code**.
