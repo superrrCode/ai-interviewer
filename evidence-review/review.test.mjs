@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {validateReview, summarize} from './review.mjs';
+const row = {prompt:'Explain RAG', claim:'Retrieval helps grounding', evidence:'I compared citations against source chunks.', rating:'supported', nextStep:'Run held-out queries'};
+test('accepts and trims a review',()=>assert.equal(validateReview({...row,claim:'  Claim  '}).claim,'Claim'));
+test('rejects a supported claim without evidence',()=>assert.throws(()=>validateReview({...row,evidence:' '})));
+test('rejects unknown rating',()=>assert.throws(()=>validateReview({...row,rating:'perfect'})));
+test('rejects non-string field',()=>assert.throws(()=>validateReview({...row,prompt:{$ne:null}})));
+test('rejects oversize claim',()=>assert.throws(()=>validateReview({...row,claim:'a'.repeat(1001)})));
+test('summarizes explicit evidence without pretending to score candidates',()=>assert.deepEqual(summarize([row,{...row,rating:'needs-evidence'}]),{total:2,supported:1,needsEvidence:1,unreviewed:0}));
