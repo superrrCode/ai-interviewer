@@ -6,7 +6,7 @@ resume–role match, answer-by-answer feedback, missing skills and the project t
 
 **Stack:** Python · Streamlit · Groq LLM · Beyond Presence (video avatar) · SQLite auth
 
-**Code:** https://github.com/superrrCode/ai-interviewer · **Live demo:** add your Streamlit link here after deploying (click **Try Demo**, no login needed)
+**Code:** https://github.com/superrrCode/ai-interviewer
 
 ---
 
