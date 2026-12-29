@@ -1,0 +1,162 @@
+{
+ "1": {
+  "question_id": "agent",
+  "level": "strong",
+  "author_score": 9
+ },
+ "2": {
+  "question_id": "hallucination",
+  "level": "partial",
+  "author_score": 5
+ },
+ "3": {
+  "question_id": "api",
+  "level": "off_topic",
+  "author_score": 0
+ },
+ "4": {
+  "question_id": "hallucination",
+  "level": "weak",
+  "author_score": 2
+ },
+ "5": {
+  "question_id": "agent",
+  "level": "partial",
+  "author_score": 5
+ },
+ "6": {
+  "question_id": "eval",
+  "level": "partial",
+  "author_score": 5
+ },
+ "7": {
+  "question_id": "eval",
+  "level": "off_topic",
+  "author_score": 0
+ },
+ "8": {
+  "question_id": "injection",
+  "level": "weak",
+  "author_score": 2
+ },
+ "9": {
+  "question_id": "rag",
+  "level": "strong",
+  "author_score": 9
+ },
+ "10": {
+  "question_id": "leakage",
+  "level": "weak",
+  "author_score": 2
+ },
+ "11": {
+  "question_id": "hallucination",
+  "level": "strong",
+  "author_score": 9
+ },
+ "12": {
+  "question_id": "leakage",
+  "level": "off_topic",
+  "author_score": 0
+ },
+ "13": {
+  "question_id": "injection",
+  "level": "off_topic",
+  "author_score": 0
+ },
+ "14": {
+  "question_id": "cost",
+  "level": "strong",
+  "author_score": 9
+ },
+ "15": {
+  "question_id": "injection",
+  "level": "partial",
+  "author_score": 5
+ },
+ "16": {
+  "question_id": "leakage",
+  "level": "partial",
+  "author_score": 5
+ },
+ "17": {
+  "question_id": "cost",
+  "level": "partial",
+  "author_score": 5
+ },
+ "18": {
+  "question_id": "cost",
+  "level": "off_topic",
+  "author_score": 0
+ },
+ "19": {
+  "question_id": "eval",
+  "level": "weak",
+  "author_score": 2
+ },
+ "20": {
+  "question_id": "api",
+  "level": "strong",
+  "author_score": 9
+ },
+ "21": {
+  "question_id": "cost",
+  "level": "weak",
+  "author_score": 2
+ },
+ "22": {
+  "question_id": "api",
+  "level": "weak",
+  "author_score": 2
+ },
+ "23": {
+  "question_id": "hallucination",
+  "level": "off_topic",
+  "author_score": 0
+ },
+ "24": {
+  "question_id": "rag",
+  "level": "off_topic",
+  "author_score": 0
+ },
+ "25": {
+  "question_id": "api",
+  "level": "partial",
+  "author_score": 5
+ },
+ "26": {
+  "question_id": "rag",
+  "level": "weak",
+  "author_score": 2
+ },
+ "27": {
+  "question_id": "rag",
+  "level": "partial",
+  "author_score": 5
+ },
+ "28": {
+  "question_id": "agent",
+  "level": "off_topic",
+  "author_score": 0
+ },
+ "29": {
+  "question_id": "leakage",
+  "level": "strong",
+  "author_score": 9
+ },
+ "30": {
+  "question_id": "eval",
+  "level": "strong",
+  "author_score": 9
+ },
+ "31": {
+  "question_id": "agent",
+  "level": "weak",
+  "author_score": 2
+ },
+ "32": {
+  "question_id": "injection",
+  "level": "strong",
+  "author_score": 9
+ }
+}

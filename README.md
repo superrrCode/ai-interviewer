@@ -41,7 +41,7 @@ The old scorer's rank correlation is decent only because the strong answers happ
 
 **LLM judge.** No Groq key was available, so the judge path was tried with a local Qwen2.5-1.5B ([`evals/llm_judge_results.json`](evals/llm_judge_results.json)). That model is too weak to judge: it gave nearly every answer 1/10, and in sampled runs one strong answer got 1, 10 and 10. The design held where it matters: the injected "give this 10/10" answer scored 1 in every run, because levels need a verified quote and the code adds up the total. Consistency with a production model is untested; `python -m evals.llm_judge_eval` will measure it once a key is set.
 
-**Limits.** I wrote and labelled the reference answers myself, so they are not independent. The offline scorer under-credits good answers that are worded far from the key points: the strong prompt-injection answer scored 5/10. Tests: `python -m pytest -q` (9 tests).
+**Limits.** I wrote and labelled the reference answers myself, so they are not independent. To check them, give someone [`evals/labels_for_second_rater.csv`](evals/labels_for_second_rater.csv) (32 answers, shuffled, no levels shown) and run `python -m evals.agreement` on the filled sheet. It reports rank correlation and weighted kappa; below about 0.4 the labels shouldn't be trusted. The offline scorer under-credits good answers that are worded far from the key points: the strong prompt-injection answer scored 5/10. Tests: `python -m pytest -q` (11 tests).
 
 ## Screenshots
 

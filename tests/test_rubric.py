@@ -86,3 +86,17 @@ def test_offline_never_scores_by_length(embed):
 def test_reference_scorer_orders_the_levels(embed):
     s = {k: rubric.reference_score(v, Q["key_points"], Q["misconceptions"], embed).score for k, v in Q["answers"].items()}
     assert s["strong"] > s["partial"] > s["weak"] and s["off_topic"] <= 1.5
+
+
+def test_agreement_maths():
+    from evals.agreement import band, weighted_kappa
+    assert weighted_kappa([0, 1, 2, 3], [0, 1, 2, 3]) == 1.0
+    assert weighted_kappa([0, 1, 2, 3], [3, 2, 1, 0]) < 0
+    assert [band(x) for x in (0, 2, 5, 9)] == [0, 1, 2, 3]
+
+
+def test_rater_sheet_is_blind():
+    import csv
+    rows = list(csv.DictReader(open("evals/labels_for_second_rater.csv")))
+    assert len(rows) == 32 and set(rows[0]) == {"item", "question", "answer", "your_score_0_to_10"}
+    assert all(not r["your_score_0_to_10"] for r in rows)
