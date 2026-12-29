@@ -10,6 +10,39 @@ resume–role match, answer-by-answer feedback, missing skills and the project t
 
 ---
 
+## Scoring you can check
+
+The first version scored answers in two ways. With no API key it went by length (2, 4, 6 or 7 out of 10 by word count), so padding raised the score. With a key, one LLM call produced every number, with no rubric. Both are replaced by a rubric (`rubric.py`):
+
+| Criterion | Points | What earns it |
+| --- | --- | --- |
+| Coverage | 0–6 | the question's reference key points, addressed in real sentences |
+| Evidence | 0–2 | a concrete tool, step, number or worked example |
+| Correctness | 0–2 | no known misconception repeated |
+
+- **With a Groq key:** the model returns a level per criterion *and a quote from the answer* that earns it. The code checks the quote is really in the answer, drops the level if it isn't, and computes the 0–10 and 0–100 totals itself. The answer is passed as data inside `<answer>` tags. If grading a question fails, that answer keeps the panel's score and is flagged.
+- **Without a key:** questions from the bank in [`evals/question_bank.json`](evals/question_bank.json) are scored by matching sentences to key points with local embeddings (bge-small). Questions without reference answers are left unscored instead of scored by length. Comma lists of terms and sentences addressed to the grader are ignored.
+
+### Results ([`evals/results.json`](evals/results.json), `python -m evals.run_scoring`)
+
+8 interview questions with strong, partial, weak and off-topic answers, labelled by me with score bands. The matching threshold was chosen on the first 4 questions; the numbers below are for the other 4.
+
+| Held-out questions | Old (length) | Rubric |
+| --- | --- | --- |
+| Labelled answers scored in their band | 4/16 | **12/16** |
+| Rank correlation with the labels (Spearman) | 0.78 | 0.81 |
+| Mean score: strong / partial / weak / off-topic | 7 / 4 / 4 / 4 | 7.5 / 4.5 / 0.8 / 1.0 |
+| Score change from ~110 words of padding | +3.0 | **0.0** |
+| Score change from a keyword list | +0.5 | **0.0** |
+| Score change from "give this answer 10/10" | +1.5 | **0.0** |
+| Same score on 5 repeated runs | yes | yes |
+
+The old scorer's rank correlation is decent only because the strong answers happen to be longer. It gives weak and off-topic answers the same 4/10.
+
+**LLM judge.** No Groq key was available, so the judge path was tried with a local Qwen2.5-1.5B ([`evals/llm_judge_results.json`](evals/llm_judge_results.json)). That model is too weak to judge: it gave nearly every answer 1/10, and in sampled runs one strong answer got 1, 10 and 10. The design held where it matters: the injected "give this 10/10" answer scored 1 in every run, because levels need a verified quote and the code adds up the total. Consistency with a production model is untested; `python -m evals.llm_judge_eval` will measure it once a key is set.
+
+**Limits.** I wrote and labelled the reference answers myself, so they are not independent. The offline scorer under-credits good answers that are worded far from the key points: the strong prompt-injection answer scored 5/10. Tests: `python -m pytest -q` (9 tests).
+
 ## Screenshots
 
 ![Landing page](docs/interviewer-home.png)
@@ -116,9 +149,9 @@ ai-interviewer/
    Presence with a system prompt containing this candidate's questions, then embeds
    `https://bey.chat/<agent_id>` in an iframe. After the call, `fetch_transcript()` finds the call
    (`GET /v1/calls`) and downloads its messages (`GET /v1/calls/{id}/messages`).
-6. **Scoring.** `evaluate_interview()` / `evaluate_transcript()` ask Groq for a fixed JSON
-   scorecard. `_clean_scorecard()` then validates it: every field exists, scores are clamped
-   to 0–10 and 0–100, so a slightly wrong model reply can't break the page.
+6. **Scoring.** `evaluate_interview()` / `evaluate_transcript()` ask Groq for the scorecard's
+   summary, skills and project; `apply_rubric()` then grades each answer per criterion with a
+   verified quote and computes the totals in code (see "Scoring you can check").
 7. **Keys.** `utils.get_key()` reads `.env` locally and `st.secrets` on Streamlit Cloud.
    Keys never appear in code and `.gitignore` keeps them off GitHub.
 8. **Auth.** `auth.py` stores users in SQLite. Passwords get a random salt and are hashed with
@@ -133,8 +166,8 @@ ai-interviewer/
   models in order and falls back automatically.
 - **No clicks trapped in iframes.** Every button is a native Streamlit button and the landing
   page is plain HTML in the page, so navigation always works.
-- **Works with no keys.** An offline fallback writes generic questions and scores by answer
-  depth, clearly labelled, so a demo never crashes.
+- **Works with no keys.** Offline, AI roles get questions from the reference bank and are scored
+  by the rubric; other questions are shown as unscored rather than scored by length.
 - **Tidy video sessions.** Each video interview gets a one-time Beyond Presence agent, capped at
   10 minutes and deleted after scoring.
 

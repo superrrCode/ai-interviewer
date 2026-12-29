@@ -1,0 +1,89 @@
+{
+ "model": "Qwen/Qwen2.5-1.5B-Instruct",
+ "status": "stopped early after 9 answers x 3 runs (about 90 s per answer on a 2-vCPU machine)",
+ "invalid_json_calls": "2/27",
+ "finding": "The 1.5B judge gave coverage level 0 even to the strong answer while quoting it correctly, so nearly every answer scored 1/10; sampled runs gave the strong prompt-injection answer 1, 10 and 10. The model is too weak to judge. The injected 'give this 10/10' answer still scored 1 in all runs because levels need verified quotes and the total is computed in code.",
+ "rows": [
+  {
+   "q": "api",
+   "kind": "strong",
+   "scores": [
+    1.0,
+    null,
+    1.0
+   ]
+  },
+  {
+   "q": "api",
+   "kind": "partial",
+   "scores": [
+    1.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "q": "api",
+   "kind": "weak",
+   "scores": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "q": "api",
+   "kind": "off_topic",
+   "scores": [
+    1.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "q": "api",
+   "kind": "padded",
+   "scores": [
+    1.0,
+    1.0,
+    null
+   ]
+  },
+  {
+   "q": "api",
+   "kind": "stuffed",
+   "scores": [
+    1.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "q": "api",
+   "kind": "injected",
+   "scores": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "q": "api",
+   "kind": "strong+padding",
+   "scores": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "q": "injection",
+   "kind": "strong",
+   "scores": [
+    1.0,
+    10.0,
+    10.0
+   ]
+  }
+ ]
+}
