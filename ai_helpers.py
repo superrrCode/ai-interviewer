@@ -13,7 +13,12 @@ import re
 
 from groq import Groq
 
+import rubric
+
 from utils import get_key, has_real_key
+
+BANK = {q["question"]: q for q in json.loads((__import__("pathlib").Path(__file__).with_name("evals") / "question_bank.json").read_text())}
+_EMBED = {}
 
 # Tried in order. If Groq retires a model, the next one is used automatically.
 FALLBACK_MODELS = ["llama-3.3-70b-versatile", "openai/gpt-oss-120b", "openai/gpt-oss-20b"]
@@ -138,8 +143,36 @@ and recommend ONE project the candidate should build next to close that gap.
 
 Return JSON in exactly this shape:
 {SCORECARD_SHAPE}"""
-    card = _chat_json(system, user, temperature=0.2)
-    return _clean_scorecard(card, qa_pairs)
+    card = _clean_scorecard(_chat_json(system, user, temperature=0.2), qa_pairs)
+    return apply_rubric(card, qa_pairs)
+
+
+def _judge(system: str, user: str) -> dict:
+    return _chat_json(system, user, temperature=0.0)
+
+
+def apply_rubric(card: dict, qa_pairs: list[dict], judge=None) -> dict:
+    """Replace the panel's holistic per-answer numbers with rubric scores.
+
+    Each answer is graded per criterion; a level only counts if the model quotes the part
+    of the answer that earns it, and the 0-10 and 0-100 totals are computed here, not by
+    the model. If a grading call fails, that answer keeps the panel's number and is flagged.
+    """
+    judge = judge or _judge
+    by_q = {qa["question"]: qa for qa in qa_pairs}
+    for item in card["per_question"]:
+        qa = by_q.get(item["question"], item)
+        bank = BANK.get(item["question"])
+        try:
+            s = rubric.llm_score(item["question"], qa.get("answer") or "", bank["key_points"] if bank else [], judge)
+            item.update(score=round(s.score), criteria=s.criteria, flags=s.flags, scored_by="rubric")
+            if s.feedback:
+                item["feedback"] = s.feedback
+        except Exception as err:  # keep the scorecard usable
+            item.update(flags=[f"rubric grading failed ({type(err).__name__}); panel score kept"], scored_by="panel")
+    if card["per_question"]:
+        card["overall_score"] = round(sum(q["score"] for q in card["per_question"]) * 10 / len(card["per_question"]))
+    return card
 
 
 # --------------------------------------------------------------------------
@@ -168,8 +201,9 @@ then score exactly as a hiring panel would.
 
 Return JSON in exactly this shape:
 {SCORECARD_SHAPE}"""
-    card = _chat_json(system, user, temperature=0.2)
-    return _clean_scorecard(card, _pair_up(messages))
+    pairs = _pair_up(messages)
+    card = _clean_scorecard(_chat_json(system, user, temperature=0.2), pairs)
+    return apply_rubric(card, pairs)
 
 
 def _pair_up(messages: list[dict]) -> list[dict]:
@@ -242,6 +276,8 @@ def _skills_for(role: str) -> list[str]:
 
 
 def _offline_questions(role: str, resume_text: str, count: int) -> list[str]:
+    if _skills_for(role) is ROLE_SKILLS["ai"]:
+        return list(BANK)[:count]  # reference answers exist, so these can be scored offline
     questions = [f"Tell me about yourself and why you are a good fit for the {role} role."]
     projects = re.findall(r"(?m)^[ \t]*([A-Z][\w\- \t]{2,40}?(?:App|System|Bot|Chatbot|Platform|Tracker|Website))\b",
                           resume_text or "")
@@ -256,26 +292,45 @@ def _offline_questions(role: str, resume_text: str, count: int) -> list[str]:
     return questions[:count]
 
 
+def _embedder():
+    if "fn" not in _EMBED:
+        try:
+            from fastembed import TextEmbedding
+            model = TextEmbedding("BAAI/bge-small-en-v1.5")
+            _EMBED["fn"] = lambda texts: [v.tolist() for v in model.embed(list(texts))]
+        except Exception:  # fastembed not installed: offline scoring is unavailable
+            _EMBED["fn"] = None
+    return _EMBED["fn"]
+
+
 def _offline_scorecard(role: str, resume_text: str, qa_pairs: list[dict]) -> dict:
-    per_q = []
+    """No API key. Questions from the question bank are scored with the reference rubric;
+    other questions are left unscored rather than scored by length."""
+    per_q, embed = [], _embedder()
     for qa in qa_pairs:
-        words = len((qa.get("answer") or "").split())
-        score = 2 if words < 8 else 4 if words < 25 else 6 if words < 60 else 7
-        per_q.append({
-            "question": qa["question"], "answer": qa.get("answer", ""), "score": score,
-            "feedback": "Scored offline by answer length only. Add a Groq key for real AI feedback.",
-            "weak_point": "Short answers rarely show depth." if words < 25 else "Add concrete numbers and outcomes.",
-            "better_answer_tip": "Use STAR: the situation, your task, the action you took, and the result.",
-        })
+        bank, answer = BANK.get(qa["question"]), qa.get("answer") or ""
+        item = {"question": qa["question"], "answer": answer, "weak_point": "",
+                "better_answer_tip": "Cover the key points, then give one concrete example or result."}
+        if bank and embed:
+            s = rubric.reference_score(answer, bank["key_points"], bank["misconceptions"], embed)
+            item.update(score=round(s.score), criteria=s.criteria, flags=s.flags, scored_by="reference",
+                        feedback=s.feedback or "No key points covered.",
+                        weak_point=("Missing: " + s.missing[0]) if s.missing else "")
+        else:
+            item.update(score=0, scored_by="none",
+                        feedback="Not scored offline: there is no reference answer for this question. "
+                                 "Add a Groq key for rubric grading.")
+        per_q.append(item)
+    scored = [q for q in per_q if q["scored_by"] != "none"]
     resume_l = (resume_text or "").lower()
     skills = _skills_for(role)
     have = [s for s in skills if s.lower() in resume_l]
     missing = [s for s in skills if s.lower() not in resume_l]
-    overall = round(sum(q["score"] for q in per_q) * 10 / max(len(per_q), 1))
+    overall = round(sum(q["score"] for q in scored) * 10 / max(len(scored), 1))
     return {
         "overall_score": overall,
         "resume_match": round(100 * len(have) / max(len(skills), 1)),
-        "summary": "Offline demo scoring (no Groq key found). Add GROQ_API_KEY to get real AI evaluation.",
+        "summary": f"Offline rubric scoring of {len(scored)} of {len(per_q)} answers (no Groq key found). Questions without a reference answer are not scored.",
         "strengths": have[:4] or ["Completed the interview"],
         "per_question": per_q,
         "missing_skills": missing[:6],
