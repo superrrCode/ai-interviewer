@@ -20,3 +20,7 @@
 ## Reproduce
 
 From the project folder: `make test && python3 -m scripts.release_benchmark && python3 -m scripts.http_smoke` (JDK 21 required for Java HTTP smoke). The supplied CI configuration additionally runs static TypeScript checking, Go tests, and Playwright on a provisioned runner.
+
+## Hosted follow-up
+
+[GitHub Actions, commit ad93b278](https://github.com/superrrCode/ai-interviewer/actions/runs/53159143170), completed successfully: both dedicated RelayProof jobs passed, including TypeScript's full static typecheck, Go's race-enabled tests and build, Java reconciliation, the Python/native suite, both synthetic benchmarks, HTTP smoke, and actual Chromium interactions for both consoles (including JSON report download and mobile-width checks). These hosted checks address the tooling limitations of the local workspace. Docker build/run and real external providers remain unverified.
