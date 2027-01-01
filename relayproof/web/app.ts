@@ -53,14 +53,14 @@ el<HTMLFormElement>("create").addEventListener("submit",event=>{event.preventDef
  const result=await api<{case_id:string;proposal:{action:string}}>("/api/cases",{description:el<HTMLTextAreaElement>("description").value,scenario:el<HTMLSelectElement>("scenario").value,planner:"fixture"});
  toast("Proposal: "+result.proposal.action+" · "+result.case_id);await refresh();
 },el<HTMLFormElement>("create").querySelector<HTMLButtonElement>("button[type=submit]")||undefined);});
-el<HTMLButtonElement>("refresh").addEventListener("click",()=>void run(refresh,el("refresh")));
+el<HTMLButtonElement>("refresh").addEventListener("click",()=>void run(refresh,el<HTMLButtonElement>("refresh")));
 el<HTMLButtonElement>("step").addEventListener("click",()=>void run(async()=>{
   const lease=await api<Lease|null>("/api/worker/lease",{});
   if(!lease){toast("No available job. Delayed retries or leases may still be pending.");await refresh();return}
   const result=await api<{result:string}>("/api/worker/execute",lease);toast("Worker: "+result.result);await refresh();
-},el("step")));
+},el<HTMLButtonElement>("step")));
 el<HTMLButtonElement>("inspect").addEventListener("click",()=>void run(async()=>{
  const a=await api<Inspection>("/api/inspect");
  el("audit").textContent=(a.corrupt||a.duplicate_effects?"Integrity issue":"Trace checks passed")+" · "+a.events+" events · "+a.effects+" effects · "+a.corrupt+" corrupt · "+a.duplicate_effects+" duplicate effects";
-},el("inspect")));
+},el<HTMLButtonElement>("inspect")));
 void run(refresh);
