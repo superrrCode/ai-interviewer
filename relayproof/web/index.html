@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RelayProof — Agent action control</title><link rel="stylesheet" href="/style.css"></head>
+<body><aside><div class="brand"><span class="logo">R</span><div>RelayProof<small>Action control</small></div></div>
+<nav><a href="/release">Release safety</a><a href="#overview">Overview</a><a href="#new">Run a scenario</a><a href="#case-list">Case ledger</a><a href="#trace">Trace inspector</a></nav>
+<div class="aside-footer"><span class="dot"></span> Local simulation</div></aside>
+<main><header id="overview"><div><div class="eyebrow">OPERATIONS / AGENT EXECUTION</div><h1>Action control center</h1><p>Review proposed actions, recover failures, and verify the execution ledger.</p></div><button class="secondary" id="refresh">Refresh</button></header>
+<div class="metrics" id="metrics" aria-live="polite"></div>
+<div class="split"><section class="panel" id="new"><div class="panel-heading"><h2>Run a scenario</h2><span class="badge">Simulation</span></div>
+<p class="muted">The fixture planner proposes an operation; the server enforces policy independently.</p>
+<div class="preset-row"><button class="preset" data-case="normal">Approval</button><button class="preset" data-case="retry">Retry</button><button class="preset" data-case="crash">Crash recovery</button><button class="preset" data-case="denied">Policy denial</button></div>
+<form id="create"><label for="description">Support request</label><textarea id="description" maxlength="1500" required>Issue store credit 300 cents for a damaged accessory.</textarea>
+<label for="scenario">Failure injection</label><select id="scenario"><option value="normal">None</option><option value="retry">Transient failure on first attempt</option><option value="crash">Crash after effect, before acknowledgment</option><option value="always_fail">Always fail (retry budget)</option></select>
+<button class="primary" type="submit">Submit action proposal</button></form><p id="notice" role="status" class="notice"></p></section>
+<section class="panel" id="trace"><div class="panel-heading"><h2>Trace integrity</h2><button class="secondary" id="inspect">Verify</button></div>
+<p class="muted">Native C++ inspector validates the CRC-32 of each event and looks for duplicated simulated effects.</p>
+<div id="audit" class="audit">Run verification to inspect the current trace.</div><a class="download" href="/api/trace" download="relayproof-trace.tsv">Export trace <span>↗</span></a>
+<div class="divider"></div><h3>Execution controls</h3><p class="muted">Process one queued action from this browser or run the concurrent background worker. After a simulated crash, wait for the 10-second lease to expire.</p><button class="secondary" id="step">Process one job</button>
+</section></div>
+<section class="panel" id="case-list"><div class="panel-heading"><h2>Case ledger</h2><span class="muted" id="case-count"></span></div>
+<div class="table-wrap"><table><thead><tr><th>Request / ID</th><th>Proposed action</th><th>Policy</th><th>State</th><th>Review</th></tr></thead><tbody id="cases"></tbody></table></div></section>
+<section class="panel"><div class="panel-heading"><h2>Event log</h2><span class="muted">Recent 200</span></div><div id="events" class="events"></div></section>
+<footer>RelayProof is a sandbox prototype. It does not issue real credits, refunds, or transfers.</footer></main><script type="module" src="/app.js"></script></body></html>

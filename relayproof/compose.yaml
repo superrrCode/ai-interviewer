@@ -1,0 +1,14 @@
+services:
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - data:/data
+  worker:
+    build: ./worker
+    command: ["-url", "http://api:8000", "-workers", "4"]
+    depends_on:
+      - api
+volumes:
+  data:

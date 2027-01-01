@@ -1,0 +1,24 @@
+{
+  "cases": 200,
+  "workers": 8,
+  "worker_execution_attempts": 280,
+  "expected_states": {
+    "done": 120,
+    "denied": 40,
+    "dead": 40
+  },
+  "observed_states": {
+    "dead": 40,
+    "denied": 40,
+    "done": 120
+  },
+  "simulated_effects": 120,
+  "trace": {
+    "events": 1120,
+    "effects": 120,
+    "corrupt": 0,
+    "duplicate_effects": 0
+  },
+  "wall_seconds_local": 0.476,
+  "workload": "synthetic; clock advanced in discrete steps; no external model API or real side effects"
+}

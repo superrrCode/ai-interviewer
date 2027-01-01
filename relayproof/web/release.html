@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Compare two releases against synthetic business outcomes."><title>RelayProof · Release safety</title><link rel="stylesheet" href="/release.css"></head>
+<body>
+<header class="header">
+  <a class="brand" href="/release"><span class="symbol">R</span><span>RelayProof</span></a>
+  <nav aria-label="Primary"><a aria-current="page" href="/release">Release safety</a><a href="/">Execution audit</a><a href="/docs">API</a></nav>
+  <span class="environment"><i></i> Local sandbox</span>
+</header>
+<main>
+  <div class="page-heading">
+    <div><p class="eyebrow">RELEASE ENGINEERING</p><h1>Prove the outcome, not the response.</h1><p>Compare a trusted baseline with a candidate release against realistic order and payment failures.</p></div>
+  </div>
+  <section class="control">
+    <div><h2>Configure comparison</h2><p>Each run uses isolated synthetic databases with the same starting state.</p></div>
+    <form id="run">
+      <label>Candidate version<select id="candidate"><option value="all-regressions">All six defects</option></select></label>
+      <label class="seed">Fixture seed<input id="seed" type="number" min="0" max="2147483647" value="42" required></label>
+      <label class="checkbox"><input id="java" type="checkbox"> Independent Java audit</label>
+      <button id="run-button" type="submit">Run comparison <span aria-hidden="true">→</span></button>
+    </form>
+    <p class="error" id="error" role="alert"></p>
+  </section>
+  <section class="summary" aria-live="polite">
+    <div class="gate" id="gate"><span>RELEASE DECISION</span><strong>Not run</strong><p>Run a comparison to see the release decision.</p></div>
+    <div class="stat"><span>Scenarios passed</span><strong id="pass">—</strong></div>
+    <div class="stat"><span>Regressions</span><strong id="regressions">—</strong></div>
+    <div class="stat"><span>Invalid baseline</span><strong id="invalid">—</strong></div>
+  </section>
+  <section class="results">
+    <div class="section-header"><div><h2>Scenario evidence</h2><p>Inspect committed business state and the operation trace.</p></div><button id="export" disabled>Export JSON report</button></div>
+    <div id="scenario-list"><p class="empty">No comparison results yet.</p></div>
+  </section>
+  <footer>Deterministic fixture simulation · No real payments, customer data or external credentials.</footer>
+</main>
+<script type="module" src="/release.js"></script>
+</body></html>

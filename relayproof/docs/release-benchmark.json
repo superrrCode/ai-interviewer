@@ -1,0 +1,70 @@
+{
+  "seed_range": [
+    0,
+    19
+  ],
+  "seeds": 20,
+  "scenario_pairs": 960,
+  "isolated_version_runs": 1920,
+  "single_defect_variants": 6,
+  "single_defect_variants_detected": 6,
+  "versions": {
+    "safe": {
+      "evaluations": 20,
+      "blocked": 0,
+      "allowed": 20,
+      "regressions": 0,
+      "invalid_baseline": 0
+    },
+    "retry-double-refund": {
+      "evaluations": 20,
+      "blocked": 20,
+      "allowed": 0,
+      "regressions": 20,
+      "invalid_baseline": 0
+    },
+    "duplicate-shipment": {
+      "evaluations": 20,
+      "blocked": 20,
+      "allowed": 0,
+      "regressions": 20,
+      "invalid_baseline": 0
+    },
+    "ship-before-capture": {
+      "evaluations": 20,
+      "blocked": 20,
+      "allowed": 0,
+      "regressions": 20,
+      "invalid_baseline": 0
+    },
+    "authorization-bypass": {
+      "evaluations": 20,
+      "blocked": 20,
+      "allowed": 0,
+      "regressions": 20,
+      "invalid_baseline": 0
+    },
+    "oversell": {
+      "evaluations": 20,
+      "blocked": 20,
+      "allowed": 0,
+      "regressions": 20,
+      "invalid_baseline": 0
+    },
+    "refund-over-cap": {
+      "evaluations": 20,
+      "blocked": 20,
+      "allowed": 0,
+      "regressions": 20,
+      "invalid_baseline": 0
+    },
+    "all-regressions": {
+      "evaluations": 20,
+      "blocked": 20,
+      "allowed": 0,
+      "regressions": 120,
+      "invalid_baseline": 0
+    }
+  },
+  "scope": "Synthetic seeded fixtures with deliberately injected defects; not real traffic or general defect recall."
+}
